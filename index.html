@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101525">
+<title>GlassCode Studio</title>
+<style>
+:root{--bg:#0b1020;--panel:rgba(255,255,255,.075);--panel2:rgba(255,255,255,.11);--line:rgba(255,255,255,.13);--txt:#edf2ff;--muted:#9ba8c5;--accent:#8b9cff;--green:#65e6b1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#29365e 0,transparent 38%),radial-gradient(ellipse at 90% 30%,#25304b 0,transparent 35%),var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;cursor:pointer;transition:.18s}button:hover{background:var(--panel2);border-color:#899aff}button:active{transform:scale(.97)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;background:rgba(10,15,30,.72);backdrop-filter:blur(22px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.3px}.logo{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#8294ff,#b18cff);color:#11182e;font-weight:900}.sub{font-size:11px;color:var(--muted);font-weight:500}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.primary{background:linear-gradient(135deg,#8495ff,#a58aff);color:#10152a;border:0;font-weight:800}.shell{max-width:1250px;margin:auto;padding:14px;display:grid;grid-template-columns:225px minmax(0,1fr);gap:13px}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:17px;backdrop-filter:blur(18px);box-shadow:0 12px 40px #0002}
+.sidebar{padding:13px;height:fit-content;position:sticky;top:75px}.sidehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:750}.filelist{display:grid;gap:5px}.file{display:flex;align-items:center;gap:8px;padding:9px;border-radius:10px;color:var(--muted);cursor:pointer;min-width:0}.file span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file.active,.file:hover{background:var(--panel2);color:var(--txt)}.file .ficon{font-size:15px}.sidebuttons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}.sidebuttons button{font-size:12px}
+.main{min-width:0;display:grid;gap:12px}.editorbox{overflow:hidden}.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.tabs{display:flex;align-items:center;gap:6px;overflow:auto}.tab{padding:7px 10px;border-radius:9px;color:var(--muted);white-space:nowrap}.tab.active{background:var(--panel2);color:var(--txt)}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{padding:7px 9px;font-size:12px}.editorwrap{position:relative;display:flex;min-height:300px;height:42vh;max-height:570px;background:rgba(4,8,18,.35)}.nums{width:43px;flex:none;padding:14px 9px;text-align:right;color:#65718e;background:rgba(0,0,0,.12);font:13px/1.65 ui-monospace,monospace;white-space:pre;overflow:hidden;user-select:none}.code{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:#e5eaff;padding:14px 13px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;caret-color:#a9b5ff}.status{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
+.previewbox{overflow:hidden}.previewhead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}.previewhead strong{font-size:13px}.previewhead span{font-size:11px;color:var(--muted)}iframe{display:block;width:100%;height:330px;background:white;border:0}.console{border-top:1px solid var(--line);padding:10px 12px;color:#ffb6b6;font:12px/1.5 ui-monospace,monospace;min-height:35px;max-height:100px;overflow:auto}.console:empty{display:none}.hint{color:var(--muted);font-size:11px;padding:0 2px}
+.modalback{position:fixed;inset:0;background:#020510a8;backdrop-filter:blur(8px);z-index:10;display:none;place-items:center;padding:18px}.modal{width:min(420px,100%);padding:17px}.modal h3{margin:0 0 12px}.modal input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#10182c;color:white;outline:0;margin:7px 0 12px}.modalfoot{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:760px){.shell{grid-template-columns:1fr;padding:10px}.sidebar{position:static}.sidebar.collapsed{display:none}.editorwrap{height:38vh;min-height:250px}.top{padding:10px}.brand .sub{display:none}.actions button{padding:8px 9px;font-size:12px}.sidebuttons{grid-template-columns:repeat(4,1fr)}.sidebuttons button{padding:8px 4px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="logo">&lt;/&gt;</div><div>GlassCode Studio<div class="sub">Mini live coding workspace</div></div></div>
+ <div class="actions"><button id="filesToggle">☰ File</button><button id="importBtn">＋ Import</button><button id="saveBtn">▣ Simpan</button><button class="primary" id="runBtn">▶ Run</button></div>
+</header>
+<div class="shell">
+ <aside class="sidebar glass" id="sidebar">
+  <div class="sidehead"><span>📁 PROJECT FILES</span><span class="sub" id="fileCount">3 file</span></div>
+  <div class="filelist" id="fileList"></div>
+  <div class="sidebuttons"><button id="newFile">＋ File</button><button id="newFolder">📁 Folder</button><button id="renameFile">✎ Ubah</button><button id="deleteFile">⌫ Hapus</button></div>
+  <p class="hint">File tersimpan otomatis di browser perangkat ini.</p>
+ </aside>
+ <main class="main">
+  <section class="editorbox glass">
+   <div class="bar"><div class="tabs" id="tabs"></div><div class="tools"><button id="copyBtn">Copy</button><button id="downloadBtn">Download</button><button id="fontDown">A−</button><button id="fontUp">A+</button></div></div>
+   <div class="editorwrap"><div class="nums" id="nums">1</div><textarea class="code" id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editor kode"></textarea></div>
+   <div class="status"><span id="status">Ready · HTML</span><span id="position">Ln 1, Col 1</span></div>
+  </section>
+  <section class="previewbox glass">
+   <div class="previewhead"><div><strong>🌐 Live Preview</strong><br><span>Hasil coding muncul di bawah editor</span></div><div><button id="refreshBtn">↻ Refresh</button><button id="clearConsole">Clear log</button></div></div>
+   <iframe id="preview" title="Live preview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+   <div class="console" id="console"></div>
+  </section>
+  <div class="hint">Tips: edit HTML, CSS, atau JS lalu tekan Run. Bisa buat file, folder, import, dan download kode.</div>
+ </main>
+</div>
+<div class="modalback" id="modalback"><div class="modal glass"><h3 id="modalTitle">Buat file</h3><input id="modalInput" placeholder="Nama file, contoh: style.css"><div class="modalfoot"><button id="cancelModal">Batal</button><button class="primary" id="okModal">Buat</button></div></div></div>
+<input type="file" id="fileInput" accept=".html,.htm,.css,.js,.txt,.json,.md" hidden>
+<script>
+const starter={
+ 'index.html':`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Pertamaku</title>
+  <style>
+    body { font-family: Arial; background: #eef2ff; text-align: center; padding: 40px; }
+    h1 { color: #5267d8; }
+    button { padding: 12px 20px; border: 0; border-radius: 10px; background: #6478ed; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Halo, Tuan! 👋</h1>
+  <p>Ini hasil live coding pertama lu.</p>
+  <button onclick="alert('Berhasil!')">Klik aku</button>
+</body>
+</html>`,
+ 'style.css':`body {\n  font-family: Arial, sans-serif;\n}\n`,
+ 'script.js':`console.log("GlassCode siap digunakan!");\n`
+};
+let files=JSON.parse(localStorage.getItem('glasscode_files')||'null')||{...starter};
+let folders=JSON.parse(localStorage.getItem('glasscode_folders')||'null')||['assets'];
+let active='index.html',font=13;
+const $=id=>document.getElementById(id);
+const editor=$('editor');
+function persist(){localStorage.setItem('glasscode_files',JSON.stringify(files));localStorage.setItem('glasscode_folders',JSON.stringify(folders));}
+function icon(name){return name.endsWith('.html')||name.endsWith('.htm')?'🌐':name.endsWith('.css')?'🎨':name.endsWith('.js')?'📜':name.endsWith('.json')?'🧩':'📄'}
+function renderFiles(){
+ $('fileList').innerHTML='';
+ folders.forEach(f=>{let d=document.createElement('div');d.className='file';d.innerHTML='<span class="ficon">📁</span><span></span>';d.lastChild.textContent=f;d.onclick=()=>{};$('fileList').append(d)});
+ Object.keys(files).forEach(name=>{let d=document.createElement('div');d.className='file'+(name===active?' active':'');d.innerHTML='<span class="ficon">'+icon(name)+'</span><span></span>';d.lastChild.textContent=name;d.onclick=()=>openFile(name);$('fileList').append(d)});
+ $('fileCount').textContent=Object.keys(files).length+' file';
+ $('tabs').innerHTML='';Object.keys(files).forEach(name=>{let b=document.createElement('button');b.className='tab'+(name===active?' active':'');b.textContent=icon(name)+' '+name;b.onclick=()=>openFile(name);$('tabs').append(b)});
+}
+function openFile(name){if(!(name in files))return;active=name;editor.value=files[name];renderFiles();updateNums();$('status').textContent='Ready · '+name.split('.').pop().toUpperCase();}
+function save(){files[active]=editor.value;persist();$('status').textContent='Tersimpan ✓ · '+active;renderFiles();}
+function updateNums(){let n=editor.value.split('\n').length;$('nums').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');$('nums').scrollTop=editor.scrollTop;let p=editor.selectionStart,pre=editor.value.slice(0,p).split('\n');$('position').textContent=`Ln ${pre.length}, Col ${pre[pre.length-1].length+1}`;}
+function makePreview(){
+ save();let html=files['index.html']||'<!doctype html><h2>Buat file index.html untuk preview</h2>';
+ let css=files['style.css']||'',js=files['script.js']||'';
+ if(!html.match(/<head[\s>]/i))html='<!doctype html><html><head><meta charset="utf-8"></head><body>'+html+'</body></html>';
+ if(css&&!html.includes('glasscode-style'))html=html.replace(/<\/head>/i,'<style id="glasscode-style">'+css.replace(/<\/style/gi,'<\\/style')+'</style></head>');
+ if(js&&!html.includes('glasscode-script'))html=html.replace(/<\/body>/i,'<script id="glasscode-script">'+js.replace(/<\/script/gi,'<\\/script')+'<\/script></body>');
+ $('console').textContent='';
+ $('preview').srcdoc=html;$('status').textContent='Preview diperbarui ✓';
+}
+editor.addEventListener('input',()=>{files[active]=editor.value;updateNums();persist();});
+editor.addEventListener('scroll',()=>{$('nums').scrollTop=editor.scrollTop});
+editor.addEventListener('click',updateNums);editor.addEventListener('keyup',updateNums);
+editor.addEventListener('keydown',e=>{
+ if(e.key==='Tab'){e.preventDefault();let s=editor.selectionStart,en=editor.selectionEnd;editor.setRangeText('  ',s,en,'end');editor.dispatchEvent(new Event('input'));}
+ if(e.key==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save();}
+ if(e.key==='Enter'){setTimeout(updateNums,0);}
+});
+$('runBtn').onclick=makePreview;$('refreshBtn').onclick=makePreview;$('saveBtn').onclick=save;
+$('filesToggle').onclick=()=>$('sidebar').classList.toggle('collapsed');
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(editor.value);$('status').textContent='Kode berhasil di-copy ✓';}catch(e){editor.select();document.execCommand('copy');$('status').textContent='Kode di-copy';}};
+$('downloadBtn').onclick=()=>{let blob=new Blob([editor.value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=active;a.click();URL.revokeObjectURL(a.href);};
+$('fontUp').onclick=()=>{font=Math.min(22,font+1);editor.style.fontSize=font+'px';$('nums').style.fontSize=font+'px'};
+$('fontDown').onclick=()=>{font=Math.max(10,font-1);editor.style.fontSize=font+'px';$('nums').style.fontSize=font+'px'};
+function modal(title,placeholder,callback){$('modalTitle').textContent=title;$('modalInput').placeholder=placeholder;$('modalInput').value='';$('modalback').style.display='grid';$('modalInput').focus();$('okModal').onclick=()=>{let v=$('modalInput').value.trim();if(v)callback(v);$('modalback').style.display='none';};}
+$('cancelModal').onclick=()=>$('modalback').style.display='none';
+$('newFile').onclick=()=>modal('Buat file baru','contoh: about.html',name=>{if(!/\.[a-z0-9]+$/i.test(name))name+='.txt';if(files[name])return alert('Nama file sudah ada');files[name]='';save();openFile(name);});
+$('newFolder').onclick=()=>modal('Buat folder','Nama folder',name=>{if(!folders.includes(name))folders.push(name);persist();renderFiles();});
+$('renameFile').onclick=()=>modal('Ubah nama file',active,name=>{if(files[name])return alert('Nama sudah dipakai');files[name]=files[active];delete files[active];active=name;persist();openFile(name);});
+$('deleteFile').onclick=()=>{if(Object.keys(files).length<2)return alert('Minimal harus ada satu file.');if(confirm('Hapus '+active+'?')){delete files[active];active=Object.keys(files)[0];persist();openFile(active);}};
+$('importBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;files[f.name]=await f.text();persist();openFile(f.name);e.target.value='';};
+$('clearConsole').onclick=()=>$('console').textContent='';
+renderFiles();openFile(active);makePreview();
+</script>
+</body>
+</html>
